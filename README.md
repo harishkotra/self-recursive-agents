@@ -76,6 +76,11 @@ node server.js
 ```
 Open **[http://localhost:3000](http://localhost:3000)** in your browser.
 
+![recursive-research-agents](https://github.com/user-attachments/assets/8a0f1182-04a5-419c-b241-a8df70d64450)
+
+<img width="1200" height="2443" alt="1" src="https://github.com/user-attachments/assets/7fd0f944-c3f0-4193-b831-f582de207008" />
+<img width="1200" height="2025" alt="2" src="https://github.com/user-attachments/assets/91dcf9bb-6205-49ce-982d-9710ea07d545" />
+
 ---
 
 ## 📊 Observability
@@ -89,6 +94,7 @@ When you run a research task, you can see the magic happening behind the scenes 
 
 ## 📈 Insights from Langfuse Analytics
 
+<img width="1279" height="1025" alt="image" src="https://github.com/user-attachments/assets/ac50a37a-673e-4496-9192-06e053e0793e" />
 
 
 Looking at the real-world data from our runs (18 total judgments), we can see exactly why this recursive architecture is valuable:
