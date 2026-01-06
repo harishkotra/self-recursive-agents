@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Recursive Research Agent</title>
+    <style>
+        body { font-family: monospace; background-color: #f4f4f4; color: #333; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        #app { width: 100%; max-width: 800px; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h1 { margin-top: 0; border-bottom: 2px solid #333; padding-bottom: 10px; }
+        .input-group { display: flex; gap: 10px; margin-bottom: 20px; }
+        input[type="text"] { flex-grow: 1; padding: 10px; border: 1px solid #ccc; border-radius: 4px; }
+        button { padding: 10px 20px; background-color: #333; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background-color: #555; }
+        #logs { text-align: left; background: #222; color: #0f0; padding: 15px; border-radius: 4px; height: 300px; overflow-y: auto; font-size: 0.9em; margin-bottom: 20px; white-space: pre-wrap; }
+        #final-report { text-align: left; background: #fff; border: 1px solid #ccc; padding: 20px; border-radius: 4px; min-height: 200px; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <h1>Recursive Research Agent</h1>
+        
+        <div class="input-group">
+            <input type="text" id="query" placeholder="Enter research query..." value="Research the impact of Quantum Computing on current encryption standards.">
+            <button onclick="startResearch()">Start Research</button>
+        </div>
+
+        <div id="logs" class="hidden"></div>
+        <div id="final-report" class="hidden"></div>
+    </div>
+
+    <script>
+        const logsDiv = document.getElementById('logs');
+        const reportDiv = document.getElementById('final-report');
+
+        function startResearch() {
+            const query = document.getElementById('query').value;
+            if (!query) return;
+
+            logsDiv.innerHTML = '';
+            reportDiv.innerHTML = '';
+            logsDiv.classList.remove('hidden');
+            reportDiv.classList.add('hidden');
+
+            const eventSource = new EventSource(`/stream?query=${encodeURIComponent(query)}`);
+
+            eventSource.onmessage = function(event) {
+                const data = JSON.parse(event.data);
+                
+                if (data.type === 'log') {
+                    logsDiv.textContent += data.message + '\n';
+                    logsDiv.scrollTop = logsDiv.scrollHeight;
+                } else if (data.type === 'report') {
+                    reportDiv.innerHTML = '<h2>Final Report</h2>' + marked.parse(data.content);
+                    reportDiv.classList.remove('hidden');
+                    eventSource.close();
+                } else if (data.type === 'error') {
+                     logsDiv.textContent += `[ERROR] ${data.message}\n`;
+                     eventSource.close();
+                } else if (data.type === 'done') {
+                    eventSource.close();
+                }
+            };
+
+            eventSource.onerror = function() {
+                eventSource.close();
+            };
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</body>
+</html>
